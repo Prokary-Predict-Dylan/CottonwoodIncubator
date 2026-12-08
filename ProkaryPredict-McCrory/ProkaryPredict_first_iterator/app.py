@@ -6,9 +6,7 @@ from viz import blocks_to_figure
 from export_pdf import export_gene_reaction_pdf
 import io, base64, time
 
-# ---------------------------
 # Streamlit page config
-# ---------------------------
 st.set_page_config(page_title="ProkaryPredict First Iterator TEST", layout="wide")
 st.title("ProkaryPredict — (First Iterator) TEST")
 
@@ -16,9 +14,7 @@ st.title("ProkaryPredict — (First Iterator) TEST")
 if "export_request" not in st.session_state:
     st.session_state["export_request"] = None
 
-# ---------------------------
 # Sidebar: upload & export
-# ---------------------------
 with st.sidebar:
     st.header("Upload files")
     uploaded = st.file_uploader(
@@ -33,31 +29,23 @@ with st.sidebar:
 
 st.info("Upload a GenBank, FASTA, or SBML file. Parsed features will be converted to blocks and displayed.")
 
-# ---------------------------
-# File handling: FASTA, GenBank, SBML
-# ---------------------------
+# File handling: FASTA, GenBank, SBML-
 feature_list = []
 
 if uploaded is not None:
     fn = uploaded.name.lower()
     try:
-        # -----------------
         # FASTA
-        # -----------------
         if fn.endswith((".fa", ".fasta")):
             feature_list = parse_fasta(uploaded)
             st.success(f"Parsed FASTA: {len(feature_list)} sequences")
-
-        # -----------------
+      
         # GenBank
-        # -----------------
         elif fn.endswith((".gb", ".gbk", ".genbank")):
             feature_list = parse_genbank(uploaded)
             st.success(f"Parsed GenBank: {len(feature_list)} features found")
 
-        # -----------------
         # SBML / XML
-        # -----------------
         elif fn.endswith((".xml", ".sbml")):
             sbml_res = parse_sbml(uploaded)
             st.session_state["model"] = sbml_res["cobra_model"]
@@ -83,9 +71,7 @@ if uploaded is not None:
     except Exception as e:
         st.error(f"Parsing failed: {e}")
 
-# ---------------------------
 # Block conversion & visualization
-# ---------------------------
 if feature_list:
     blocks = features_to_blocks(feature_list)
 
@@ -103,9 +89,7 @@ if feature_list:
     with st.expander("Block data (JSON)"):
         st.json(filtered_blocks)
 
-# ---------------------------
 # PDF export
-# ---------------------------
 if st.session_state.get("export_request") and 'model' in st.session_state:
     model = st.session_state['model']
     try:
